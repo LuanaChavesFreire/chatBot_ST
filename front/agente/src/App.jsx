@@ -1,68 +1,41 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Login from "./components/Login";
+import Chat from "./components/Chat";
 import "./App.css";
 
-const API_URL = "http://localhost:3001";
-
 function App() {
-  const [message, setMessage] = useState("");
-  const [chat, setChat] = useState([]);
-  const [sessionId, setSessionId] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const sendMessage = async () => {
-    if (!message) return;
+  useEffect(() => {
+    const savedUser = localStorage.getItem("user");
 
-    setLoading(true);
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
 
-    const res = await fetch(`${API_URL}/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, sessionId })
-    });
-
-    const data = await res.json();
-
-    setSessionId(data.sessionId);
-
-    setChat((prev) => [
-      ...prev,
-      { role: "user", text: message },
-      { role: "agent", text: data.reply }
-    ]);
-
-    setMessage("");
     setLoading(false);
+  }, []);
+
+  const handleLoginSuccess = (userData) => {
+    setUser(userData);
   };
 
-  return (
-    <div className="container">
-      <h1>Teste de Agente de IA</h1>
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    setUser(null);
+  };
 
-      <div className="chat-box">
-        {chat.map((msg, i) => (
-          <div
-            key={i}
-            className={`msg ${msg.role === "user" ? "user" : "agent"}`}
-          >
-            {msg.text}
-          </div>
-        ))}
+  if (loading) {
+    return <div className="loading">Carregando...</div>;
+  }
 
-        {loading && <div className="loading">⏳ Pensando...</div>}
-      </div>
-
-      <div className="input-area">
-        <input
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Digite sua mensagem..."
-        />
-        <button onClick={sendMessage} disabled={loading}>
-          Enviar
-        </button>
-      </div>
-    </div>
+  return !user ? (
+    <Login onLoginSuccess={handleLoginSuccess} />
+  ) : (
+    <Chat user={user} onLogout={handleLogout} />
   );
 }
+
 
 export default App;
