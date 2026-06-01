@@ -1,11 +1,10 @@
-import "dotenv/config";
-import express from "express";
-import cors from "cors";
-import axios from "axios";
-import app from "./back/app.js";
+import app from "./app.js";
+import { conectBD } from "./config/dbConnect.js";
 
-const PORT = process.env.PORT || 3001;
-
-app.listen(process.env.PORT, () => {
-  console.log(`🤖 Agente rodando em http://localhost:${process.env.PORT}`);
-});
+try {
+    await conectBD();
+    app.listen(3000, () => console.log("Servidor rodando"));
+} catch (erro) {
+    console.error("Falha ao iniciar servidor:", erro.message);
+    process.exit(1);
+}

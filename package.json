@@ -4,8 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "jtest": "node --experimental-vm-modules node_modules/.bin/jest tests/chat.test.js --verbose",
+    "test:integration": "node --experimental-vm-modules node_modules/.bin/jest tests/integration.test.js --verbose --runInBand"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "transform": {}
   },
   "keywords": [],
   "author": "",
